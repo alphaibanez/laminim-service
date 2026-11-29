@@ -41,10 +41,14 @@ class GroupBy
                             $r[] = "CONCAT(EXTRACT( YEAR_MONTH FROM `{$f}` ), \"-\" ,DAY({$f}))";
                             break;
                         case DateGroupByInterval::OneWeek:
-                            $r[] = "CONCAT(EXTRACT( YEAR_MONTH FROM `{$f}` ), \"-\" ,WEEK({$f}))";
+//                            $r[] = "CONCAT(EXTRACT( YEAR_MONTH FROM `{$f}` ), \"-\" ,WEEK({$f}))";
+                            $r[] = "FROM_DAYS(TO_DAYS(`{$f}`) -MOD(TO_DAYS(`{$f}`) -1, 7))";
                             break;
                         case DateGroupByInterval::OneMonth:
                             $r[] = "EXTRACT( YEAR_MONTH FROM `{$f}`)";
+                            break;
+                        case DateGroupByInterval::OneYear:
+                            $r[] = "EXTRACT( YEAR FROM `{$f}`)";
                             break;
                     }
                 }

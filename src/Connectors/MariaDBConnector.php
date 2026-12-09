@@ -313,7 +313,7 @@ class MariaDBConnector implements DatabaseConnector
                     $orderBy = '';
                     $pagination = '';
 
-                    if ($builder->hasOrder()) $orderBy = " ORDER BY {$builder->getOrder()}";
+                    if ($builder->hasOrder()) $orderBy = " ORDER BY {$builder->getOrder($this)}";
 
                     if ($builder->hasPagination()) {
                         $p = $builder->getPage() * $builder->getLimit();

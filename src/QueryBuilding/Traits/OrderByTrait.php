@@ -2,6 +2,7 @@
 
 namespace Lkt\QueryBuilding\Traits;
 
+use Lkt\Connectors\Interfaces\DatabaseConnector;
 use Lkt\QueryBuilding\OrderBy;
 
 trait OrderByTrait
@@ -23,18 +24,24 @@ trait OrderByTrait
         return $this;
     }
 
+    final public function orderByRandom(): static
+    {
+        $this->orderBy[] = OrderBy::random();
+        return $this;
+    }
+
     public function hasOrder(): bool
     {
         return count($this->orderBy) > 0;
     }
 
-    public function getOrder(): string
+    public function getOrder(DatabaseConnector|null $connector = null): string
     {
         if (!$this->hasOrder()) return '';
         $r = [];
         foreach ($this->orderBy as $value) {
             if ($value instanceof OrderBy) {
-                $r[] = $value->toString();
+                $r[] = $value->toString($connector);
             } else {
                 $r[] = $value;
             }

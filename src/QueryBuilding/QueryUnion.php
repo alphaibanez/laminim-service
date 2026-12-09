@@ -26,10 +26,19 @@ class QueryUnion
         return new static();
     }
 
-    public function addQuery(Query $query): static
+    public function addQuery(Query|string $query): static
     {
         $this->builders[] = $query;
         return $this;
+    }
+
+    final public static function fromQueries(array $queries): static
+    {
+        $r = new static();
+
+        foreach ($queries as $query) $r->addQuery($query);
+
+        return $r;
     }
 
     final public function setTable(string $table = 't'): static
@@ -54,7 +63,11 @@ class QueryUnion
     {
         $queries = [];
         foreach ($this->builders as $builder) {
-            $queries[] = $builder->getSelectDistinctQuery();
+            if (is_string($builder)) {
+                $queries[] = $builder;
+            } else {
+                $queries[] = $builder->getSelectDistinctQuery();
+            }
         }
 
         $query = '(' . implode(') UNION (', $queries) . ')';

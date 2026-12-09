@@ -38,7 +38,7 @@ Schema::add(
             IntegerField::enumChoice(SubscriptionStatus::class, 'status')->setDefaultValue(SubscriptionStatus::Inactive->value),
             MethodGetterField::define('getComponentIdAssociatedWebItemPublicName', 'webItemName'),
             IntegerField::define('componentId', 'component_id'),
-            IntegerField::dynamicForeignKey('componentId', 'product', 'product_id')->setOnReadIncludeOptions(),
+            IntegerField::dynamicForeignKey('componentId', 'product', 'product_id')->setOnReadIncludeOptions()->setIsSoftTyped(),
             DateTimeField::define('startsAt', 'starts_at')->setDefaultReadFormat('Y-m-d H:i:s')->setNullable(),
             DateTimeField::define('endsAt', 'ends_at')->setDefaultReadFormat('Y-m-d H:i:s')->setNullable(),
 

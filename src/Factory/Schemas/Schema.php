@@ -1847,4 +1847,82 @@ final class Schema
         Schema::add($r);
         return $r;
     }
+
+    public static function fromContractSerializedConfig(string $config): static|null
+    {
+        $decoded = json_decode($config, true);
+        if (!$decoded['component']) return null;
+
+        $table = $decoded['table'] ?? '';
+
+        $r = new static($table, $decoded['component']);
+
+        foreach ($decoded['fields'] as $field) {
+            $f = null;
+            switch ($field['type']) {
+                case 'int':
+                    if (isset($decoded['foreignKey'])) {
+                        $f = IntegerField::foreignKey($field['foreignKey']['component'], $field['name'], $field['column']);
+                    } else {
+                        $f = IntegerField::define($field['name'], $field['column']);
+                    }
+                    break;
+
+                case 'float':
+                    $f = FloatField::define($field['name'], $field['column']);
+                    break;
+
+                case 'boolean':
+                    $f = BooleanField::define($field['name'], $field['column']);
+                    break;
+
+                case 'text':
+                    $f = StringField::define($field['name'], $field['column']);
+                    break;
+
+                case 'email':
+                    $f = StringField::email($field['name'], $field['column']);
+                    break;
+
+                case 'password':
+                    $f = StringField::sha256Hash($field['secureSeed'], $field['name'], $field['column']);
+                    break;
+
+                case 'concat':
+                    $f = StringField::concat($field['name'], $field['fields'], $field['separator']);
+                    break;
+
+                case 'pivot':
+                    $relation = $field['relation'];
+                    $f = PivotField::definePivot($relation['component'], $relation['table'], $field['name'], $field['column'], $relation['pivotComponent']);
+
+                    $pivotFields = [];
+                    foreach ($relation['fields'] as $pivotField) {
+                        switch ($pivotField['type']) {
+                            case 'int':
+                                if ($pivotField['foreignKey']) {
+                                    $pivotFields[] = IntegerField::foreignKey($pivotField['foreignKey']['component'], $pivotField['name'], $pivotField['column'] ?? '');
+                                } else {
+                                    $pivotFields[] = IntegerField::define($pivotField['name'], $pivotField['column'] ?? '');
+                                }
+                                break;
+                        }
+                    }
+
+                    $f->setFields($pivotFields);
+                    break;
+
+            }
+
+            if ($f) {
+                if (isset($field['identifier']) && (bool)$field['identifier'] === true) {
+                    $f->setIsIdentifier(true);
+                }
+
+                $r->addField($f);
+            }
+        }
+
+        return $r;
+    }
 }

@@ -21,4 +21,6 @@ class UserSettings
      * Configure password secure seed
      */
     public static string $passwordSecureSeed = 'changeMe123$';
+
+    public static string $authComponent = 'user';
 }

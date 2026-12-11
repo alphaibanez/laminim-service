@@ -4,6 +4,8 @@ namespace Lkt\Http;
 
 use FastRoute\Dispatcher;
 use FastRoute\RouteCollector;
+use Lkt\Auth\Auth;
+use Lkt\Config\Settings\UserSettings;
 use Lkt\Exceptions\SilentHttpException;
 use Lkt\Factory\Schemas\Schema;
 use Lkt\Http\Enums\AccessLevel;
@@ -66,6 +68,14 @@ class Router
 
     public static function getRouteLoggedUser(AbstractRoute $route): ?SessionUserInterface
     {
+        if (UserSettings::$authComponent) {
+            return Auth::getSignedInUser();
+        }
+
+        /**
+         * @deprecated
+         * Legacy logic for custom auth component
+         */
         if (static::$loggedUserComponent !== '' && Schema::exists(static::$loggedUserComponent)) {
             $schema = Schema::get(static::$loggedUserComponent);
             $aux = $schema->getItemInstance();

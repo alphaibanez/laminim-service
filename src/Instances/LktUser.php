@@ -54,6 +54,15 @@ class LktUser extends GeneratedLktUser implements SessionUserInterface
         return $this;
     }
 
+    /**
+     * @deprecated use Auth::authenticate instead
+     * @param string $username
+     * @param string $password
+     * @param string|null $deviceId
+     * @param string|null $devicePlatform
+     * @param string|null $appVersion
+     * @return static|null
+     */
     public static function authenticate(string $username, string $password, string|null $deviceId = null, string|null $devicePlatform = null, string|null $appVersion = null): ?static
     {
         $query = static::getQueryBuilder()

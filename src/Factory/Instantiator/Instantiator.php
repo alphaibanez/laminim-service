@@ -24,7 +24,7 @@ class Instantiator
      * @throws InvalidSchemaAppClassException
      * @throws SchemaNotDefinedException
      */
-    public static function make(string $component, $id, array $data = []): null|Item
+    public static function make(string $component, $id, array $data = []): null|Item|\Lkt\Factory\Instance\Item
     {
         $schema = Schema::get($component);
         $code = $schema->getInstanceCode($data, $id);
@@ -90,8 +90,8 @@ class Instantiator
     public static function getCustomQueryCaller(string $component, array $data = null, array $processRules = null, array $filterRules = null): array
     {
         $schema = Schema::get($component);
-        if ($schema->getInstanceSettings()->getQueryCallerClassName() !== '') {
-            $fqdn = $schema->getInstanceSettings()->getQueryCallerFQDN();
+        if ($schema->getInstanceSettings()?->getQueryCallerClassName()) {
+            $fqdn = $schema->getInstanceSettings()?->getQueryCallerFQDN();
             $builder = call_user_func_array([$fqdn, 'getCaller'], []);
 
         } else {

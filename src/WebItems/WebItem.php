@@ -53,24 +53,48 @@ class WebItem
         return trim($this->adminAccessPoliciesPerAction[$action->value]);
     }
 
-    /** @param WebItemAction[] $actions */
+    /** @param WebItemAction[]|string[] $actions */
     public function setEnabledPublicActions(array $actions): static
     {
-        $this->enabledPublicActions = $actions;
+        $tmp = [];
+        foreach ($actions as $action) {
+            if (!$action instanceof WebItemAction) {
+                $action = WebItemAction::tryFrom($action);
+            }
+
+            if ($action instanceof WebItemAction) $tmp[] = $action;
+        }
+        $this->enabledPublicActions = $tmp;
         return $this;
     }
 
-    /** @param WebItemAction[] $actions */
+    /** @param WebItemAction[]|string[] $actions */
     public function setEnabledAppActions(array $actions): static
     {
-        $this->enabledAppActions = $actions;
+        $tmp = [];
+        foreach ($actions as $action) {
+            if (!$action instanceof WebItemAction) {
+                $action = WebItemAction::tryFrom($action);
+            }
+
+            if ($action instanceof WebItemAction) $tmp[] = $action;
+        }
+        $this->enabledAppActions = $tmp;
         return $this;
     }
 
-    /** @param WebItemAction[] $actions */
+    /** @param WebItemAction[]|string[] $actions */
     public function setEnabledAdminActions(array $actions): static
     {
-        $this->enabledAdminActions = $actions;
+        $tmp = [];
+        foreach ($actions as $action) {
+            if (!$action instanceof WebItemAction) {
+                $action = WebItemAction::tryFrom($action);
+            }
+
+            if ($action instanceof WebItemAction) $tmp[] = $action;
+        }
+        $this->enabledAdminActions = $tmp;
         return $this;
     }
 

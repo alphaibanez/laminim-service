@@ -104,6 +104,12 @@ class LktUser extends GeneratedLktUser implements SessionUserInterface
         return $user;
     }
 
+    /**
+     * @deprecated use Auth::rememberPassword instead
+     * @param string $username
+     * @return static|null
+     * @throws \Lkt\Factory\Schemas\Exceptions\SchemaNotDefinedException
+     */
     public static function rememberPassword(string $username): ?static
     {
         $schema = Schema::get(static::COMPONENT);
@@ -123,6 +129,12 @@ class LktUser extends GeneratedLktUser implements SessionUserInterface
         return $user;
     }
 
+    /**
+     * @deprecated use Auth::ableToSignUp instead
+     * @param string $username
+     * @return bool
+     * @throws \Lkt\Factory\Schemas\Exceptions\SchemaNotDefinedException
+     */
     public static function ableToSignUp(string $username): bool
     {
         $schema = Schema::get(static::COMPONENT);
@@ -131,6 +143,10 @@ class LktUser extends GeneratedLktUser implements SessionUserInterface
         return !is_object($user);
     }
 
+    /**
+     * @deprecated use Auth::getSignedInUserId instead
+     * @return int
+     */
     public static function getSignedInUserId(): int
     {
         $id = (int)$_SESSION['user'];
@@ -148,6 +164,12 @@ class LktUser extends GeneratedLktUser implements SessionUserInterface
         return $id;
     }
 
+    /**
+     * @deprecated use Auth::getSignedInUser instead
+     * @return static|null
+     * @throws \Lkt\Factory\Schemas\Exceptions\InvalidComponentException
+     * @throws \Lkt\Factory\Schemas\Exceptions\SchemaNotDefinedException
+     */
     public static function getSignedInUser(): ?static
     {
         $id = static::getSignedInUserId();
@@ -157,6 +179,10 @@ class LktUser extends GeneratedLktUser implements SessionUserInterface
         return $instance;
     }
 
+    /**
+     * @deprecated use Auth::signedIn instead
+     * @return bool
+     */
     public static function signedIn(): bool
     {
         return static::getSignedInUserId() > 0;

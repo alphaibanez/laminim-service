@@ -4,6 +4,7 @@ namespace Lkt\Instances;
 
 use Lkt\Enums\AccessTokenDuration;
 use Lkt\Enums\AccessTokenPurpose;
+use Lkt\Factory\Instance\Item;
 use Lkt\Factory\Schemas\Schema;
 use Lkt\Generated\GeneratedLktAccessToken;
 
@@ -29,11 +30,11 @@ class LktAccessToken extends GeneratedLktAccessToken
         return static::getOne($query);
     }
 
-    public static function fromUser(LktUser $user, AccessTokenPurpose|null $purpose = null): ?static
+    public static function fromUser(LktUser|Item $user, AccessTokenPurpose|null $purpose = null): ?static
     {
         $schema = Schema::get(static::COMPONENT);
         $query = $schema->getQueryBuilder()
-            ->andIntegerEqual('user_id', $user->getId());
+            ->andIntegerEqual('user_id', $user->getIdColumnValue());
 
         if ($purpose) {
             $query->andIntegerEqual('purpose', $purpose->value);
@@ -42,12 +43,12 @@ class LktAccessToken extends GeneratedLktAccessToken
         return static::getOne($query);
     }
 
-    public static function createChangePasswordAccessToken(LktUser $user, \DateTime $expiresAt): static
+    public static function createChangePasswordAccessToken(Item|LktUser $user, \DateTime $expiresAt): static
     {
         $schema = Schema::get(static::COMPONENT);
         $previousToken = static::getOne(
             $schema->getQueryBuilder()
-                ->andIntegerEqual('user_id', $user->getId())
+                ->andIntegerEqual('user_id', $user->getIdColumnValue())
                 ->andIntegerEqual('purpose', AccessTokenPurpose::ChangePassword->value)
                 ->andIntegerEqual('duration', AccessTokenDuration::Temporary->value)
         );
@@ -68,12 +69,12 @@ class LktAccessToken extends GeneratedLktAccessToken
             ->save();
     }
 
-    public static function createIdentifierAccessToken(LktUser $user, \DateTime $expiresAt): static
+    public static function createIdentifierAccessToken(Item|LktUser $user, \DateTime $expiresAt): static
     {
         $schema = Schema::get(static::COMPONENT);
         $previousToken = static::getOne(
             $schema->getQueryBuilder()
-                ->andIntegerEqual('user_id', $user->getId())
+                ->andIntegerEqual('user_id', $user->getIdColumnValue())
                 ->andIntegerEqual('purpose', AccessTokenPurpose::Identifier->value)
                 ->andIntegerEqual('duration', AccessTokenDuration::Temporary->value)
         );
@@ -94,12 +95,12 @@ class LktAccessToken extends GeneratedLktAccessToken
             ->save();
     }
 
-    public static function getActiveIdentifierAccessToken(LktUser $user, \DateTime $expiresAt): static
+    public static function getActiveIdentifierAccessToken(LktUser|Item $user, \DateTime $expiresAt): static
     {
         $schema = Schema::get(static::COMPONENT);
         $previousToken = static::getOne(
             $schema->getQueryBuilder()
-                ->andIntegerEqual('user_id', $user->getId())
+                ->andIntegerEqual('user_id', $user->getIdColumnValue())
                 ->andIntegerEqual('purpose', AccessTokenPurpose::Identifier->value)
                 ->andIntegerEqual('duration', AccessTokenDuration::Temporary->value)
         );

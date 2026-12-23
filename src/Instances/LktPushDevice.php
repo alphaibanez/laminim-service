@@ -2,6 +2,7 @@
 
 namespace Lkt\Instances;
 
+use Lkt\Factory\Instance\Item;
 use Lkt\Factory\Schemas\Schema;
 use Lkt\Generated\GeneratedLktPushDevice;
 use Lkt\Generated\LktPushDeviceQueryBuilder;
@@ -12,7 +13,7 @@ class LktPushDevice extends GeneratedLktPushDevice
 {
     const COMPONENT = 'lkt-push-device';
 
-    public static function logUserSignIn(LktUser $user, string $deviceId, string|null $devicePlatform = null, string|null $appVersion = null)
+    public static function logUserSignIn(Item|LktUser $user, string $deviceId, string|null $devicePlatform = null, string|null $appVersion = null)
     {
         $schema = Schema::get(static::COMPONENT);
 
@@ -20,7 +21,7 @@ class LktPushDevice extends GeneratedLktPushDevice
         $query = $schema->getQueryBuilder();
         $query
             ->andTokenEqual($deviceId)
-            ->andLastClaimedByUserIdEqual($user->getId());
+            ->andLastClaimedByUserIdEqual($user->getIdColumnValue());
 
         $ins = $schema->getOne($query);
 
@@ -32,9 +33,9 @@ class LktPushDevice extends GeneratedLktPushDevice
             $ins = static::getInstance();
             $ins
                 ->setToken($deviceId)
-                ->setLastClaimedByUserIdId($user->getId())
+                ->setLastClaimedByUserIdId($user->getIdColumnValue())
                 ->setCreatedAt(time())
-                ->setCreatedById($user->getId())
+                ->setCreatedById($user->getIdColumnValue())
                 ->setAppVersion($appVersion)
                 ->setCreatedAtAppVersion($appVersion)
                 ->setPlatform($devicePlatform->value)

@@ -4,6 +4,7 @@ namespace Lkt\Auth;
 
 use Lkt\Config\Settings\UserSettings;
 use Lkt\Enums\AccessTokenPurpose;
+use Lkt\Factory\Instance\Enums\RetrieveDataMode;
 use Lkt\Factory\Instance\Item;
 use Lkt\Factory\Schemas\Schema;
 use Lkt\Generated\LktUserWhere;
@@ -12,7 +13,10 @@ use Lkt\Instances\LktAccessToken;
 use Lkt\Instances\LktAuthenticationLog;
 use Lkt\Instances\LktPushDevice;
 use Lkt\Instances\LktUser;
+use Lkt\Locale\Locale;
+use Lkt\Translations\Translations;
 use Lkt\Users\Enums\UserAuthenticationMode;
+use Lkt\Users\Enums\UserStatus;
 
 class Auth
 {
@@ -20,24 +24,26 @@ class Auth
     {
         $schema = Schema::get(UserSettings::$authComponent);
         $query = $schema->getQueryBuilder()
-            ->andPasswordEqual($password);
+            ->andStringEqual('password', $password);
 
         if (UserSettings::$authMode === UserAuthenticationMode::Email) {
-            $query->andEmailEqual($username);
+            $query->andStringEqual('email', $username);
 
         } elseif (UserSettings::$authMode === UserAuthenticationMode::Identifier) {
-            $query->andCredentialIdentifierEqual($username);
+            $query->andStringEqual('credential_id', $username);
 
         } elseif (UserSettings::$authMode === UserAuthenticationMode::Dynamic) {
-            $query->andWhere(LktUserWhere::emailEqual($username)->orCredentialIdentifierEqual($username));
+            $query->andWhere(LktUserWhere::stringEndsLike('email', $username)->orStringEqual('credential_id', $username));
         }
 
         $user = $schema->getOne($query);
 
         if ($user) {
-            if (!($user->statusIsArchived() || $user->statusIsBlocked())) {
-                $_SESSION['user'] = (int)$user?->getId();
-                $user->setupSignedUserLocale();
+            // @todo Improve status check
+            $status = UserStatus::tryFrom($user->retrieveValue('status', [], RetrieveDataMode::Raw));
+            if ($status instanceof UserStatus && !in_array($status->value, [UserStatus::Archived->value, UserStatus::Blocked->value])) {
+                $_SESSION['user'] = (int)$user?->getIdColumnValue();
+                Auth::setupSignedUserLocale($user);
                 LktAuthenticationLog::logSuccessSignInAttempt($username, $user);
 
                 if ($deviceId) {
@@ -117,5 +123,44 @@ class Auth
     public static function signedIn(): bool
     {
         return static::getSignedInUserId() > 0;
+    }
+
+    public static function signIn(Item $item): void
+    {
+        $_SESSION['user'] = $item->getIdColumnValue();
+    }
+
+    public static function signOut(Item $item): void
+    {
+        $_SESSION['user'] = 0;
+        session_destroy();
+
+        $accessToken = LktAccessToken::fromUser($item, AccessTokenPurpose::Identifier);
+        if ($accessToken) $accessToken->delete();
+    }
+
+    public static function setupSignedUserLocale(Item $item): void
+    {
+        if ($item->getIdColumnValue() !== static::getSignedInUserId()) return;
+
+        $lang = $item->retrieveValue('preferredLanguage');
+        if (!$lang) $lang = 'en';
+        Locale::setLangCode($lang);
+        Translations::setLang($lang);
+    }
+
+    public static function generateChangePasswordAccessToken(Item $item, \DateTime $expiresAt): LktAccessToken
+    {
+        return LktAccessToken::createChangePasswordAccessToken($item, $expiresAt);
+    }
+
+    public static function generateIdentifierAccessToken(Item $item, \DateTime $expiresAt): LktAccessToken
+    {
+        return LktAccessToken::createIdentifierAccessToken($item, $expiresAt);
+    }
+
+    public static function getActiveIdentifierAccessToken(Item $item, \DateTime $expiresAt): LktAccessToken
+    {
+        return LktAccessToken::getActiveIdentifierAccessToken($item, $expiresAt);
     }
 }

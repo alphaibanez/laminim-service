@@ -908,6 +908,10 @@ class I18nSeeder extends AbstractSeed
             'es' => 'Actualizar app',
             'en' => 'Update app',
         ], $parentId);
+        LktTranslation::createIfMissing('ok', TranslationType::Text, [
+            'es' => 'Ok',
+            'en' => 'De acuerdo',
+        ], $parentId);
 
         $parent = LktTranslation::createIfMissing('fileEntityType', TranslationType::Many, []);
         $parentId = $parent->getId();
@@ -1063,6 +1067,30 @@ class I18nSeeder extends AbstractSeed
         LktTranslation::createIfMissing('1', TranslationType::Text, [
             'es' => 'Precio & tasas',
             'en' => 'Price & tax',
+        ], $parentId);
+
+
+        $parent = LktTranslation::createIfMissing('changePasswordForm', TranslationType::Many, []);
+        $parentId = $parent->getId();
+        LktTranslation::createIfMissing('currentPassword', TranslationType::Text, [
+            'es' => 'Contraseña actual',
+            'en' => 'Current password',
+        ], $parentId);
+        LktTranslation::createIfMissing('newPassword', TranslationType::Text, [
+            'es' => 'Nueva contraseña',
+            'en' => 'New password',
+        ], $parentId);
+        LktTranslation::createIfMissing('newPasswordConfirm', TranslationType::Text, [
+            'es' => 'Confirmar contraseña',
+            'en' => 'Confirm password',
+        ], $parentId);
+        LktTranslation::createIfMissing('successMessage', TranslationType::Text, [
+            'es' => 'Contraseña cambiada con éxito.',
+            'en' => 'Password successfully changed.',
+        ], $parentId);
+        LktTranslation::createIfMissing('errorMessage', TranslationType::Text, [
+            'es' => 'Hubo un error al intentar cambiar la contraseña.',
+            'en' => 'An error occurred while attempting to change the password.',
         ], $parentId);
     }
 }

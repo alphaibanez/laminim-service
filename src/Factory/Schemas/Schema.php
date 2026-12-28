@@ -1294,7 +1294,8 @@ final class Schema
             return ($field instanceof IntegerField && $field->isPosition());
         }));
 
-        return reset($r);
+        $r = reset($r);
+        return $r;
     }
 
     /**
@@ -1892,6 +1893,18 @@ final class Schema
                     $f = StringField::concat($field['name'], $field['fields'], $field['separator']);
                     break;
 
+                case 'json':
+                    if ($field['associative']) {
+                        $f = JSONField::associative($field['name'], $field['column']);
+                    } else {
+                        $f = JSONField::define($field['name'], $field['column']);
+                    }
+
+                    if ($field['translations']) {
+                        $f->setIsI18nJson();
+                    }
+                    break;
+
                 case 'pivot':
                     $relation = $field['relation'];
                     $f = PivotField::definePivot($relation['component'], $relation['table'], $field['name'], $field['column'], $relation['pivotComponent']);
@@ -1901,9 +1914,14 @@ final class Schema
                         switch ($pivotField['type']) {
                             case 'int':
                                 if ($pivotField['foreignKey']) {
-                                    $pivotFields[] = IntegerField::foreignKey($pivotField['foreignKey']['component'], $pivotField['name'], $pivotField['column'] ?? '');
+                                    $targetComponent = $pivotField['foreignKey']['component'];
+                                    if ($targetComponent === $decoded['component']) {
+                                        $pivotFields[] = IntegerField::leftPivot($pivotField['foreignKey']['component'], $pivotField['name'], $pivotField['column'] ?? '');
+                                    } else {
+                                        $pivotFields[] = IntegerField::rightPivot($pivotField['foreignKey']['component'], $pivotField['name'], $pivotField['column'] ?? '');
+                                    }
                                 } else {
-                                    $pivotFields[] = IntegerField::define($pivotField['name'], $pivotField['column'] ?? '');
+                                    $pivotFields[] = IntegerField::position($pivotField['name'], $pivotField['column'] ?? '');
                                 }
                                 break;
                         }
@@ -1921,6 +1939,10 @@ final class Schema
 
                 $r->addField($f);
             }
+        }
+
+        foreach ($decoded['accessPolicies'] as $accessPolicy => $content) {
+            $r->addAccessPolicy($accessPolicy, $content);
         }
 
         return $r;

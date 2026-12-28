@@ -123,7 +123,7 @@ class PivotField implements Field
         $pivotIdentifiers = $pivotSchema->getIdentifiers();
         $pivotForeignColumn = null;
         foreach ($pivotIdentifiers as $identifier) {
-            if ($identifier instanceof IntegerField && $identifier->isPivot()) {
+            if ($identifier instanceof IntegerField && ($identifier->isPivot() || $identifier->isForeignKey())) {
                 if ($identifier->getComponent() === $this->getComponent($schema, $item)) {
                     $pivotForeignColumn = $identifier;
                     break;

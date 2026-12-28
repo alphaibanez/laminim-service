@@ -37,7 +37,7 @@ class Request
 
     readonly public bool $hasValidAccess;
     readonly public HttpStatus|null $hasValidAccessStatus;
-    readonly public int $page;
+    readonly public int|null $page;
     readonly public array $payload;
 
 
@@ -199,6 +199,7 @@ class Request
         }
 
         $this->hasValidAccess = true;
+        if (!isset($this->page)) $this->page = null;
     }
 
     public function getTargetAccessPolicy(WebItemAction $webItemAction): string|Response

@@ -132,7 +132,8 @@ final class PivotDataController
 //        }
 //
 //        $toSchema = Schema::get($pivotForeignColumn->getComponent());
-        $toSchema = Schema::get($field->getTargetComponent($this->schema, $this->item));
+        $targetComponent = $field->getTargetComponent($this->schema, $this->item);
+        $toSchema = Schema::get($targetComponent);
 
         if ($toSchema->hasCodedDataContext()) {
             $pivotSchema = $field->getPivotSchema();
